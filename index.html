@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Weather Fluid</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: black;
+  font-family: sans-serif;
+}
+
+/* TOP RIGHT ABOUT BUTTON */
+#aboutBtn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: none;
+  background: white;
+  color: black;
+  cursor: pointer;
+  font-size: 14px;
+  z-index: 20;
+}
+
+/* ABOUT OVERLAY */
+#aboutOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  box-sizing: border-box;
+  z-index: 30;
+}
+
+#aboutContent {
+  max-width: 700px;
+  text-align: left;
+  line-height: 1.6;
+  color: black;
+}
+
+#closeAbout {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: none;
+  background: black;
+  color: white;
+  cursor: pointer;
+}
+
+/* UI LEFT */
+#ui {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+  color: white;
+}
+
+select {
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  margin-bottom: 10px;
+}
+
+#tempDisplay {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* RAMP */
+#rampContainer {
+  position: fixed;
+  touch-action: none;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  height: 20px;
+}
+
+#rampBar {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+}
+
+#rampHandle {
+  position: absolute;
+  top: -6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: white;
+  border: 3px solid black;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+#rampValue {
+  position: absolute;
+  bottom: 45px;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  background: black;
+  color: white;
+  font-size: 13px;
+  border-radius: 20px;
+  pointer-events: none;
+  opacity: 0;
+  transition: 0.2s;
+}
+
+#rampValue.show {
+  opacity: 1;
+}
+
+.rampLabel {
+  position: absolute;
+  bottom: -25px;
+  font-size: 12px;
+  color: white;
+}
+
+#minLabel { left: 0; }
+#maxLabel { right: 0; }
+
+</style>
+</head>
+
+<body>
+
+<button id="aboutBtn">About</button>
+
+<div id="aboutOverlay">
+  <button id="closeAbout">Close</button>
+  <div id="aboutContent">
+
+    <h2>Weather Fluid — What You’re Seeing</h2>
+
+    <p>
+    This experience transforms temperature into movement and color.
+    </p>
+
+    <p>
+    When you select a city, the artwork responds instantly.
+    The soft, floating form in the center shifts its color to reflect the current temperature of that place. Cool cities glow in deep blues and purples. Warmer places transition into yellows, oranges, and reds.
+    </p>
+
+    <p>
+    At the bottom, you’ll see a color ramp.
+    This ramp represents the temperature range for the selected region. The scale adjusts depending on the city and colder cities show a cooler spectrum, hotter cities expand into warmer tones.
+    </p>
+
+    <p>
+    A slider moves automatically to the city’s live temperature.
+    You can also drag the slider yourself to explore how different temperatures would look. As you move it, the fluid form changes color in real time. When you release it, it gently returns to the actual current temperature.
+    </p>
+
+    <p>
+    If you deselect the city, the form returns to white — a neutral state — waiting for the next place to be explored.
+    </p>
+
+  </div>
+</div>
+
+<div id="ui">
+<select id="citySelect">
+
+<option value="">Select Region</option>
+
+<!-- Middle East -->
+<option value="Dubai">Dubai</option>
+<option value="Abu Dhabi">Abu Dhabi</option>
+<option value="Doha">Doha</option>
+<option value="Riyadh">Riyadh</option>
+<option value="Kuwait City">Kuwait City</option>
+<option value="Muscat">Muscat</option>
+<option value="Tel Aviv">Tel Aviv</option>
+
+<!-- India -->
+<option value="Bangalore">Bangalore</option>
+<option value="Mumbai">Mumbai</option>
+
+
+<!-- Europe -->
+<option value="London">London</option>
+<option value="Paris">Paris</option>
+<option value="Berlin">Berlin</option>
+<option value="Madrid">Madrid</option>
+<option value="Rome">Rome</option>
+<option value="Oslo">Oslo</option>
+<option value="Stockholm">Stockholm</option>
+<option value="Moscow">Moscow</option>
+<option value="Zurich">Zurich</option>
+<option value="Vienna">Vienna</option>
+<option value="Amsterdam">Amsterdam</option>
+<option value="Helsinki">Helsinki</option>
+<option value="Reykjavik">Reykjavik</option>
+
+<!-- Asia -->
+<option value="Tokyo">Tokyo</option>
+<option value="Seoul">Seoul</option>
+<option value="Beijing">Beijing</option>
+<option value="Bangkok">Bangkok</option>
+<option value="Singapore">Singapore</option>
+<option value="Jakarta">Jakarta</option>
+<option value="Ulaanbaatar">Ulaanbaatar</option>
+
+<!-- North America -->
+<option value="New York">New York</option>
+<option value="Los Angeles">Los Angeles</option>
+<option value="Chicago">Chicago</option>
+<option value="San Francisco">San Francisco</option>
+<option value="Miami">Miami</option>
+<option value="Toronto">Toronto</option>
+<option value="Vancouver">Vancouver</option>
+<option value="Anchorage">Anchorage</option>
+<option value="Edmonton">Edmonton</option>
+<option value="Mexico City">Mexico City</option>
+
+<!-- South America -->
+<option value="Rio de Janeiro">Rio de Janeiro</option>
+<option value="São Paulo">São Paulo</option>
+<option value="Buenos Aires">Buenos Aires</option>
+<option value="Santiago">Santiago</option>
+<option value="Lima">Lima</option>
+
+<!-- Africa -->
+<option value="Cairo">Cairo</option>
+<option value="Cape Town">Cape Town</option>
+<option value="Nairobi">Nairobi</option>
+<option value="Johannesburg">Johannesburg</option>
+<option value="Lagos">Lagos</option>
+
+</select>
+
+<div id="tempDisplay">Temperature: -- °C</div>
+</div>
+
+<div id="rampContainer">
+  <div id="rampBar"></div>
+  <div id="rampHandle"></div>
+  <div id="rampValue"></div>
+  <div id="minLabel" class="rampLabel"></div>
+  <div id="maxLabel" class="rampLabel"></div>
+</div>
+
+<script type="module" src="./main.js"></script>
+
+<script>
+const aboutBtn = document.getElementById("aboutBtn");
+const aboutOverlay = document.getElementById("aboutOverlay");
+const closeAbout = document.getElementById("closeAbout");
+
+aboutBtn.addEventListener("click", () => {
+  aboutOverlay.style.display = "flex";
+});
+
+closeAbout.addEventListener("click", () => {
+  aboutOverlay.style.display = "none";
+});
+
+aboutOverlay.addEventListener("click", (e) => {
+  if(e.target === aboutOverlay){
+    aboutOverlay.style.display = "none";
+  }
+});
+</script>
+
+</body>
+</html>
